@@ -18,7 +18,7 @@ labels (unique names), counts (square integer matrix, rows truth/columns predict
 
 ## Boundaries
 
-Only label aggregation; no retraining or estimation of performance on new labels. Empty denominators yield null.
+Only label aggregation; no retraining or estimation of performance on new labels. Empty denominators yield null. The class table reports truth support, prediction count, precision, recall, F1, and IoU after merging. Macro F1 and mean IoU average only groups present in truth or predictions; groups absent in both are null and excluded, while a completely missed group contributes zero. Normalization controls affect only the matrix view, not these metrics.
 
 Data is synthetic in the examples. Everything runs locally, no network requests or persistent storage. JSON numbers use JavaScript number semantics.
 
