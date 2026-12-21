@@ -1,5 +1,7 @@
 # ConfusionMergeStudio
 
+[![CI](https://github.com/llwwx/ConfusionMergeStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/ConfusionMergeStudio/actions/workflows/ci.yml)
+
 > Explore hierarchical label merges without rerunning inference.
 
 ![Actual local browser screenshot](assets/demo.png)
