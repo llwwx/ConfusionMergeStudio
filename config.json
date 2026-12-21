@@ -1,0 +1,20 @@
+{
+  "type": "select",
+  "label": "Normalize",
+  "options": [
+    [
+      "count",
+      "Counts"
+    ],
+    [
+      "row",
+      "Per truth class"
+    ],
+    [
+      "column",
+      "Per predicted class"
+    ]
+  ],
+  "default": "count",
+  "alternate": "row"
+}
