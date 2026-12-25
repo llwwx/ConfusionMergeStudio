@@ -1,102 +1,145 @@
 <div align="center">
 
-<h1>ConfusionMergeStudio</h1>
+<img src="assets/banner.svg" alt="ConfusionMergeStudio · Recount both axes when labels merge." width="960">
 
-<p><strong>Inspect the consequences of merging class labels</strong></p>
+**Recount both axes when labels merge.**
 
-<p>Exact confusion-matrix aggregation · interpretable metrics · offline browser app</p>
+<img src="assets/badges.svg" alt="Node.js 22+ · 0BSD">
 
-<p>
-  <a href="https://github.com/llwwx/ConfusionMergeStudio/actions/workflows/ci.yml"><img src="https://github.com/llwwx/ConfusionMergeStudio/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 22+ for development"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-0BSD-475569?style=flat-square" alt="0BSD license"></a>
-  <img src="https://img.shields.io/badge/offline-local%20first-0D9488?style=flat-square" alt="Offline, local first">
-</p>
+**English** · [简体中文](README.zh-CN.md) · [Download ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip) · [CI](https://github.com/llwwx/ConfusionMergeStudio/actions/workflows/ci.yml) · [Issues](https://github.com/llwwx/ConfusionMergeStudio/issues)
 
-<p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip">Download ZIP</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
-
-<img src="assets/demo.png" alt="Inspect the consequences of merging class labels" width="900">
+[Why it helps](#why-it-helps) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Input and output](#input-and-output) · [Limits](#limits) · [Development](#development) · [License](#license)
 
 </div>
 
-## Explore label hierarchies without rerunning inference
+## Why it helps
 
-Remote-sensing and classification results often use detailed label taxonomies, while stakeholders need coarser categories. ConfusionMergeStudio combines rows and columns of the same original confusion matrix using a declared mapping. It preserves every sample and recomputes metrics; no model or image data is required.
+A map can look more accurate simply because its legend got shorter. In Example A, the predictions stay fixed while accuracy moves from 84% to 94.4%.
 
-| Capability | What you get |
-|---|---|
-| Many-to-one mapping | Collapse fine-grained labels into named destination groups |
-| Three matrix views | Counts, truth-normalized rows, prediction-normalized columns |
-| Global metrics | Original and merged accuracy, macro F1 and mean IoU |
-| Group metrics | Truth support, predicted support, precision, recall, F1 and IoU |
-| Local evidence | Reproducible mapping plus downloadable JSON report |
+- Merging truth rows alone leaves predicted labels on the old axis.
+- Averaging class percentages gives small and large classes the same weight.
+- An absent class and a missed class both look like zero if undefined rates are filled in.
 
-## Run locally in under a minute
+<img src="assets/concept.svg" alt="Oak → Pine (8) and Pine → Oak (5) both become Forest → Forest." width="960">
 
-1. [Download and extract the ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip).
-2. Open the extracted `index.html` in a modern browser (GitHub's file preview is not a running application).
-3. Load the built-in fixture or open/edit a JSON file. Edit `groups` and select **Analyze**.
-4. Switch the normalization dropdown to compare count, row and column views. Download the JSON report.
+## Quick start
 
-The browser tool does not need Node.js, a server, an API key or a GPU. Node.js 22+ is for development and programmatic use only.
+1. [Download and extract the ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip). Open [index.html](index.html) **from the extracted folder**. The single page runs offline without Node.js, an account or a server.
+2. In **Example A**, choose **Per truth class**. Forest recall is 100%. Choose **Per predicted class** to see why precision is only 70/72. **Example B** keeps all four labels.
+3. Use **Open local JSON** or edit the JSON directly, then click **Analyze**. **Download report** saves `report.json`.
 
-## Worked example
+[Example A](examples/fixture.json) · [Example B](examples/variant.json) · [Browser screenshot](assets/demo.png)
 
-[Fixture input](examples/fixture.json): merge Oak and Pine into Forest without changing Water or Road.
+<img src="assets/demo.svg" alt="Node.js · fixture.json · Merged accuracy · 118 / 125" width="960">
 
-```json
-{
-  "labels": ["Oak", "Pine", "Water", "Road"],
-  "counts": [[32, 8, 0, 0], [5, 25, 0, 0], [0, 1, 22, 2], [1, 0, 3, 26]],
-  "groups": ["Forest", "Forest", "Water", "Road"]
-}
-```
+## How it works
 
-The aggregated confusion matrix is:
+For every cell `(i, j)` add its count to `(groups[i], groups[j])`. The first occurrence of each group fixes its position. Only the view changes when you normalize.
 
-| Truth ↓ / Prediction → | Forest | Water | Road |
-|---|---:|---:|---:|
-| Forest | 70 | 0 | 0 |
-| Water | 1 | 22 | 2 |
-| Road | 1 | 3 | 26 |
+For each group, let `s` be truth support and `p` its predicted count. F1 is `2TP / (s + p)` and IoU is `TP / (s + p − TP)`. Macro averages skip groups absent from both axes. A missed group with positive support contributes zero.
 
-| Metric | Original 4 labels | Merged 3 groups |
-|---|---:|---:|
-| Samples | 125 | 125 |
+The four-label reference uses Example B with one group per label.
+
+| Metric | Original (B) | Merged (A) |
+| --- | ---: | ---: |
 | Accuracy | 84.00% | 94.40% |
 | Macro F1 | 84.46% | 92.08% |
 | Mean IoU | 73.37% | 85.68% |
 
-The original-label macro F1 and mean IoU are from the [identity-mapping fixture](examples/variant.json). All numbers are measured on these bundled synthetic inputs; higher merged accuracy reflects the coarser label taxonomy, not improved model predictions.
+Run the following from the repository root using Node.js 22 or newer.
 
-## Input and metric conventions
-
-- `labels`: 1–40 unique nonempty names. Matrix rows are actual labels; columns are predicted labels.
-- `counts`: square matrix of nonnegative integer counts (at most 1 billion per cell), with nonzero total.
-- `groups`: exactly one destination group name for each original label, in original-label order. Groups are displayed in order of first appearance.
-- Normalization controls change the matrix visualization only, not metrics. A denominator of zero yields null (displayed as —).
-- Group F1 = 2TP / (truth support + predicted support); IoU = TP / (truth support + predicted support − TP). Macro F1 and mean IoU average groups present in truth or predictions. Groups absent in both are excluded; missed groups with nonzero support contribute zero.
-
-The tool aggregates a fixed matrix. It cannot reconstruct predictions, split a class, establish generalization or evaluate a model on new labels or data.
-
-## Use from Node.js
-
-From the extracted repository directory:
-
-```bash
-node -e "const {analyze}=require('./core.cjs'); console.log(analyze(require('./examples/fixture.json'),'row').summary)"
+```sh
+node -p "JSON.stringify(require('./core.cjs').analyze(require('./examples/fixture.json'), 'count').summary)"
 ```
 
-`analyze(input, mode = "count")` returns `schema_version`, `summary`, `details` (group names, matrix counts, normalized view and class metrics), and `artifact` (null for this tool). Modes: `count`, `row`, `column`.
+A small CI check for Example A can use the same analyzer. Save this as `check.cjs` in the repository root and run `node check.cjs`. The condition is specific to this example.
 
-## Development and validation
+```js
+const { analyze } = require('./core.cjs');
+const data = require('./examples/fixture.json');
+const r = analyze(data, 'count');
+console.log(r.summary);
+if (r.summary.samples !== 125 || r.details.counts[0][0] !== 70) process.exitCode = 1;
+```
 
-```bash
+## Input and output
+
+| Field | Contract |
+| --- | --- |
+| `labels` | 1–40 distinct nonblank strings in matrix order. |
+| `counts` | Square matrix of integers from 0 to 10⁹ with a positive sum. Rows are truth and columns are predictions. |
+| `groups` | One nonblank destination per label. Repeat a name to merge. |
+
+**Normalize** · `count` · `row` · `column`. The browser starts at `'count'`. The API default is `'count'`.
+
+Example A is a complete input object. Pass the control value as the second argument to `analyze`.
+
+```json
+{
+  "labels": [
+    "Oak",
+    "Pine",
+    "Water",
+    "Road"
+  ],
+  "counts": [
+    [
+      32,
+      8,
+      0,
+      0
+    ],
+    [
+      5,
+      25,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      22,
+      2
+    ],
+    [
+      1,
+      0,
+      3,
+      26
+    ]
+  ],
+  "groups": [
+    "Forest",
+    "Forest",
+    "Water",
+    "Road"
+  ]
+}
+```
+
+The [expected report](examples/fixture.report.json) uses `schema_version: 1` and contains `summary`, `details` and `artifact`. `details.counts` preserves integer counts. `details.view` holds counts or rates and `details.classes` lists precision, recall, support, predicted count, F1 and IoU. Undefined ratios become `null` (— in the UI). This tool exports the report only (`artifact: null`).
+
+## Limits
+
+You can aggregate a fixed taxonomy. Splitting a class, testing new data or comparing models across different label spaces requires more evidence.
+
+The examples are synthetic. Files opened in the browser are limited to 3,000,000 bytes. Data stays in the tab until you save a report. Reports may contain your input values. Use distinct JSON keys and finite numbers. The editor uses JavaScript `JSON.parse` and duplicate keys keep the last value.
+
+## Development
+
+[CI](.github/workflows/ci.yml) covers Node.js 22 and 24 on Linux, Windows and macOS. No packages are required.
+
+```sh
 npm test
 npm run build
+git diff --exit-code -- index.html
 npm pack --dry-run
 ```
 
-The HTML inlines the analyzer and UI; regenerate after source changes. Tests cover sample mass conservation, the worked matrix, normalization, precision/recall/F1/IoU semantics, absent groups and malformed or sparse inputs. [CI](.github/workflows/ci.yml) verifies Node.js 22 and 24 on Linux, Windows and macOS, including reproducible HTML generation and packaging.
+Edit [core.cjs](core.cjs) or [src](src/) and rebuild before committing [index.html](index.html). The diff check detects a stale generated page on a clean checkout. Include a minimal synthetic example in a bug report.
 
-Contribute with a minimal matrix and expected result via [Issues](https://github.com/llwwx/ConfusionMergeStudio/issues). See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) and [0BSD license](LICENSE).
+[Tests](tests/) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+[0BSD](LICENSE)

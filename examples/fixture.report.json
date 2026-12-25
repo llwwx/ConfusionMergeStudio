@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "classes": 3,
+    "samples": 125,
+    "original_accuracy": 0.84,
+    "merged_accuracy": 0.944,
+    "macro_f1": 0.9208224056985591,
+    "mean_iou": 0.8568121693121693
+  },
+  "details": {
+    "names": [
+      "Forest",
+      "Water",
+      "Road"
+    ],
+    "counts": [
+      [
+        70,
+        0,
+        0
+      ],
+      [
+        1,
+        22,
+        2
+      ],
+      [
+        1,
+        3,
+        26
+      ]
+    ],
+    "view": [
+      [
+        70,
+        0,
+        0
+      ],
+      [
+        1,
+        22,
+        2
+      ],
+      [
+        1,
+        3,
+        26
+      ]
+    ],
+    "mode": "count",
+    "classes": [
+      {
+        "name": "Forest",
+        "precision": 0.9722222222222222,
+        "recall": 1,
+        "support": 70,
+        "predicted": 72,
+        "f1": 0.9859154929577465,
+        "iou": 0.9722222222222222
+      },
+      {
+        "name": "Water",
+        "precision": 0.88,
+        "recall": 0.88,
+        "support": 25,
+        "predicted": 25,
+        "f1": 0.88,
+        "iou": 0.7857142857142857
+      },
+      {
+        "name": "Road",
+        "precision": 0.9285714285714286,
+        "recall": 0.8666666666666667,
+        "support": 30,
+        "predicted": 28,
+        "f1": 0.896551724137931,
+        "iou": 0.8125
+      }
+    ]
+  },
+  "artifact": null
+}
