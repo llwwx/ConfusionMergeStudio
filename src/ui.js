@@ -18,6 +18,7 @@ function clearResults(message, invalid = false) {
   last = null;
   for (const key of ["download", "artifact", "exportExtra"]) $(key).disabled = true;
   for (const el of [metrics, chart, output, $("diagnostic")]) el.replaceChildren();
+  $("overview").replaceChildren();
   $("resultBlock").hidden = true;
   state.textContent = message;
   state.className = invalid ? "status error" : "status";
@@ -41,6 +42,7 @@ function card(key, value) {
   }
   const node = document.createElement("div");
   node.className = "card";
+  if (!text.title) text.title = text.textContent;
   node.append(label, text);
   return node;
 }
@@ -55,6 +57,7 @@ function run() {
     chart.innerHTML = render(r);
     $("diagnostic").innerHTML = renderImpact(extra);
     output.textContent = JSON.stringify(r, null, 2);
+    drawOverview(data, r, extra);
     $("resultBlock").hidden = false;
     pendingRaw = false;
 
@@ -122,5 +125,87 @@ $("file").addEventListener("change", async () => {
   }
 });
 
+// Build the overview from the same analysis that drives the downloadable report.
+// Insert source values as text, even when a label happens to contain markup.
+function drawOverview(data, report, extra) {
+  const target = $("overview");
+  target.replaceChildren();
+  const { details, summary } = report;
+  function item(parent, tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = String(text);
+    parent.append(el);
+    return el;
+  }
+  const heading = item(target, "div", "viewhead");
+  function caption(name, note) {
+    item(heading, "h3", "", name);
+    item(heading, "span", "viewnote", note);
+  }
+
+  caption("Error accounting", summary.samples + " observations");
+  // Both views use counts here. The normalization control changes the detailed table only.
+  const matrices = item(target, "div", "matrices");
+  for (const original of [true, false]) {
+    const names = original ? data.labels : details.names;
+    const counts = original ? data.counts : details.counts;
+    const container = item(matrices, "div", "minimatrix");
+    const frame = item(container, "div", "frame");
+    frame.setAttribute("tabindex", "0");
+    frame.setAttribute("role", "region");
+    frame.setAttribute("aria-label", original ? "Original matrix counts" : "Merged matrix counts");
+    const table = item(frame, "table");
+    const title = original ? "Original labels" : "Merged labels";
+    item(table, "caption", "", title + " · counts");
+    const head = item(item(table, "thead"), "tr");
+    item(head, "th", "", "True ↓ / Pred →").scope = "col";
+    for (const name of names) item(head, "th", "", name).scope = "col";
+    const body = item(table, "tbody");
+    for (const [i, name] of names.entries()) {
+      const row = item(body, "tr");
+      item(row, "th", "", name).scope = "row";
+      for (const [j, n] of counts[i].entries()) {
+        const moved = original && i !== j && n && data.groups[i] === data.groups[j];
+        const group = original ? data.groups[i] : name;
+        const cell = item(row, "td", moved ? "moved" : i === j ? "hit" : n ? "miss" : "empty", n);
+        cell.title = name + " → " + names[j] + ": " + n + (moved ? " now counted in " + group : "");
+        if (moved) {
+          const star = item(cell, "span", "", "*");
+          star.setAttribute("aria-label", "Absorbed by " + group);
+        }
+      }
+    }
+  }
+  if (extra.hidden)
+    item(
+      target,
+      "p",
+      "matrixnote",
+      "* Off-diagonal counts that become correct when the labels merge.",
+    );
+  const before = extra.hidden + extra.remaining;
+  const wrap = item(target, "div", "impact");
+  for (const [name, kept, moved] of [
+    ["Original", before, 0],
+    ["Merged", extra.remaining, extra.hidden],
+  ]) {
+    const row = item(wrap, "div", "account");
+    item(row, "span", "", name);
+    const lane = item(row, "div", "loss");
+    const active = item(lane, "span", "unresolved");
+    active.style.width = (100 * kept) / (before || 1) + "%";
+    if (kept && kept / (before || 1) > 0.15) active.textContent = kept;
+    const hidden = item(lane, "span", "resolved");
+    hidden.style.width = (100 * moved) / (before || 1) + "%";
+    if (moved && moved / (before || 1) > 0.15) hidden.textContent = moved;
+    item(row, "b", "", kept + (kept === 1 ? " error" : " errors"));
+  }
+  const key = item(wrap, "div", "legend");
+  item(key, "span", "swatch warning", "Counted as wrong");
+  item(key, "span", "swatch", "Absorbed by merge · " + extra.hidden);
+}
+
+$("openFile").addEventListener("click", () => $("file").click());
 window.analyze = analyze;
 setSample(samples.fixture, "fixture");

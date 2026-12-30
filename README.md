@@ -1,28 +1,30 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="ConfusionMergeStudio · Recount both axes when labels merge." width="730">
-
-**Recount both axes when labels merge.**
-
-<img src="assets/badges.svg" alt="Node.js 22+ · 0BSD">
+<img src="assets/banner.svg" width="100%" alt="ConfusionMergeStudio · Where did the extra hits come from?">
 
 **English** · [简体中文](README.zh-CN.md) · [Download ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip) · [CI](https://github.com/llwwx/ConfusionMergeStudio/actions/workflows/ci.yml) · [Issues](https://github.com/llwwx/ConfusionMergeStudio/issues)
 
-[Why it helps](#why-it-helps) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Input and output](#input-and-output) · [Limits](#limits) · [Development](#development) · [License](#license)
+**Explain accuracy gains after merging classes. Trace every absorbed error back to its original label pair without rerunning inference.**
 
 </div>
 
-**One-minute demo** · [Download and extract the ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip), open [index.html](index.html) and select **Example A**. The page runs locally in your browser.
-
-When a map legend changes, merge Oak and Pine into Forest. Example A counts 8 + 5 mistakes as correct, raising accuracy from **84% to 94.4%** without changing a prediction. Example B keeps the four labels separate.
+> **One-minute demo** · [Download and extract the ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip), open [index.html](index.html) and select **Example A · Merge trees**. Everything runs offline.
+>
+> When a map legend changes, merge Oak and Pine into Forest. Example A counts 8 + 5 mistakes as correct, raising accuracy from **84% to 94.4%** without changing a prediction. Example B keeps the four labels separate.
 
 This explains a taxonomy change only. It cannot estimate accuracy on new observations. [See the input](examples/fixture.json) · [Check the result](examples/merge-impact.json)
 
-[Download demo · 34.2 s · 1080p · 2.9 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.mp4) · [Bilingual captions](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.vtt) · [Actual export `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/merge-impact.json) · [Release](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230)
+**Earlier interface** · [Download demo · 34.2 s · 1080p · 2.9 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.mp4) · [Bilingual captions](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.vtt) · [Actual export `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/merge-impact.json) · [Release](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230)
 
 <a href="https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="Why did accuracy jump without a new prediction?" width="880"></a>
 
 Open [assets/watch.html](assets/watch.html) in your local copy to play by chapter or watch a downloaded MP4 offline.
+
+<div align="center">
+
+[Why it helps](#why-it-helps) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Input and output](#input-and-output) · [Limits](#limits) · [Development](#development) · [License](#license)
+
+</div>
 
 ## Why it helps
 
@@ -38,7 +40,9 @@ A map can look more accurate simply because its legend got shorter. In Example A
 
 1. [Download and extract the ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip). Open [index.html](index.html) **from the extracted folder**. The single page runs offline without Node.js, an account or a server.
 2. In **Example A**, choose **Per truth class**. Forest recall is 100%. Choose **Per predicted class** to see why precision is only 70/72. **Example B** keeps all four labels.
-3. Use **Open local JSON** or edit the JSON directly, then click **Analyze**. **Download report** saves `report.json`.
+3. Use **Open JSON** or edit the JSON directly, then click **Analyze**. **Download report** saves `report.json`.
+
+**Reading the view** · The two small matrices always show counts. The stars mark errors that become correct after the merge. **Normalize** changes the detailed table below.
 
 [Example A](examples/fixture.json) · [Example B](examples/variant.json) · [Browser screenshot](assets/demo.png)
 
@@ -150,6 +154,8 @@ You can aggregate a fixed taxonomy. Splitting a class, testing new data or compa
 The examples are synthetic. Files opened in the browser are limited to 3,000,000 bytes. Data stays in the tab until you save a report. Reports may contain your input values. Use distinct JSON keys and finite numbers. The editor uses JavaScript `JSON.parse` and duplicate keys keep the last value.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Node.js 22+ · 0BSD">
 
 [CI](.github/workflows/ci.yml) covers Node.js 22 and 24 on Linux, Windows and macOS. No packages are required.
 

@@ -1,28 +1,30 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="ConfusionMergeStudio · 合并标签时，同时汇总真实类别与预测类别。" width="730">
-
-**合并标签时，同时汇总真实类别与预测类别。**
-
-<img src="assets/badges.zh-CN.svg" alt="Node.js 22+ · 0BSD">
+<img src="assets/banner.zh-CN.svg" width="100%" alt="ConfusionMergeStudio · 多出来的正确预测，从何而来？">
 
 [English](README.md) · **简体中文** · [下载 ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip) · [CI](https://github.com/llwwx/ConfusionMergeStudio/actions/workflows/ci.yml) · [反馈问题](https://github.com/llwwx/ConfusionMergeStudio/issues)
 
-[使用场景](#使用场景) · [快速开始](#快速开始) · [计算方法](#计算方法) · [输入与输出](#输入与输出) · [适用边界](#适用边界) · [开发验证](#开发验证) · [许可](#许可)
+**拆解类别合并带来的准确率增量，追溯被吸收的误判对，无需重新推理。**
 
 </div>
 
-**1 分钟上手** · [下载并解压](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip)，双击 [index.html](index.html)，选择 **Example A**。全程在浏览器本地运行。
-
-评估地图图例调整时，把 Oak 和 Pine 合为 Forest。示例 A 中双向误判的 8 + 5 个样本改计为正确，准确率从 **84% 变为 94.4%**。示例 B 保留四类，预测始终相同。
+> **1 分钟上手** · [下载并解压](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip)，双击 [index.html](index.html)，选择 **Example A · Merge trees**。全程离线。
+>
+> 评估地图图例调整时，把 Oak 和 Pine 合为 Forest。示例 A 中双向误判的 8 + 5 个样本改计为正确，准确率从 **84% 变为 94.4%**。示例 B 保留四类，预测始终相同。
 
 只解释分类体系的变化，不能推断新样本上的准确率。 [查看输入](examples/fixture.json) · [核对结果](examples/merge-impact.json)
 
-[下载演示视频 · 34.2 秒 · 1080p · 2.9 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.mp4) · [双语字幕](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.vtt) · [实测导出 `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/merge-impact.json) · [发布页](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230)
+**上一版界面演示** · [下载演示视频 · 34.2 秒 · 1080p · 2.9 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.mp4) · [双语字幕](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.vtt) · [实测导出 `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/merge-impact.json) · [发布页](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230)
 
 <a href="https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="预测没变，准确率为何上升？" width="880"></a>
 
 解压仓库后，双击 [assets/watch.html](assets/watch.html) 可按章节播放，也可选取已下载的 MP4 离线观看。
+
+<div align="center">
+
+[使用场景](#使用场景) · [快速开始](#快速开始) · [计算方法](#计算方法) · [输入与输出](#输入与输出) · [适用边界](#适用边界) · [开发验证](#开发验证) · [许可](#许可)
+
+</div>
 
 ## 使用场景
 
@@ -38,7 +40,9 @@
 
 1. [下载并解压 ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip)，在解压目录内双击 [index.html](index.html)。页面可独立离线运行，无需安装 Node.js、注册账号或启动服务器。
 2. 在 **Example A** 里切换到 **Per truth class**，Forest 召回率为 100%。再选 **Per predicted class**，精确率为 70/72。**Example B** 保留原始四类。
-3. 用 **Open local JSON** 载入本地 JSON，也可直接修改输入框。点击 **Analyze**，再用 **Download report** 保存 `report.json`。
+3. 用 **Open JSON** 载入本地 JSON，也可直接修改输入框。点击 **Analyze**，再用 **Download report** 保存 `report.json`。
+
+**读图提示** · 两张小矩阵始终显示计数。星号标出合并后转为正确的误判，**Normalize** 只改变下方明细表。
 
 [示例 A](examples/fixture.json) · [示例 B](examples/variant.json) · [浏览器截图](assets/demo.png)
 
@@ -150,6 +154,8 @@ if (r.summary.samples !== 125 || r.details.counts[0][0] !== 70) process.exitCode
 示例使用合成数据。浏览器打开的文件上限为 3,000,000 字节。输入在当前标签页内处理，导出的报告可能包含输入值。请使用唯一的 JSON 键和有限数值。编辑器使用 JavaScript 的 `JSON.parse`，重复键只保留最后一个值。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Node.js 22+ · 0BSD">
 
 [CI](.github/workflows/ci.yml) 覆盖 Linux、Windows、macOS 及 Node.js 22、24，无需安装第三方包。
 
