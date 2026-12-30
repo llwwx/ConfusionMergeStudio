@@ -18,6 +18,12 @@ When a map legend changes, merge Oak and Pine into Forest. Example A counts 8 + 
 
 This explains a taxonomy change only. It cannot estimate accuracy on new observations. [See the input](examples/fixture.json) · [Check the result](examples/merge-impact.json)
 
+[Download demo · 34.2 s · 1080p · 2.9 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.mp4) · [Bilingual captions](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.vtt) · [Actual export `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/merge-impact.json) · [Release](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230)
+
+<a href="https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="Why did accuracy jump without a new prediction?" width="880"></a>
+
+Open [assets/watch.html](assets/watch.html) in your local copy to play by chapter or watch a downloaded MP4 offline.
+
 ## Why it helps
 
 A map can look more accurate simply because its legend got shorter. In Example A, the predictions stay fixed while accuracy moves from 84% to 94.4%.
