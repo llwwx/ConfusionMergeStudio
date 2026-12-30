@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="ConfusionMergeStudio · Recount both axes when labels merge." width="960">
+<img src="assets/banner.svg" alt="ConfusionMergeStudio · Recount both axes when labels merge." width="730">
 
 **Recount both axes when labels merge.**
 
@@ -11,6 +11,12 @@
 [Why it helps](#why-it-helps) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Input and output](#input-and-output) · [Limits](#limits) · [Development](#development) · [License](#license)
 
 </div>
+
+**One-minute demo** · [Download and extract the ZIP](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip), open [index.html](index.html) and select **Example A**. The page runs locally in your browser.
+
+When a map legend changes, merge Oak and Pine into Forest. Example A counts 8 + 5 mistakes as correct, raising accuracy from **84% to 94.4%** without changing a prediction. Example B keeps the four labels separate.
+
+This explains a taxonomy change only. It cannot estimate accuracy on new observations. [See the input](examples/fixture.json) · [Check the result](examples/merge-impact.json)
 
 ## Why it helps
 
@@ -31,6 +37,18 @@ A map can look more accurate simply because its legend got shorter. In Example A
 [Example A](examples/fixture.json) · [Example B](examples/variant.json) · [Browser screenshot](assets/demo.png)
 
 <img src="assets/demo.svg" alt="Node.js · fixture.json · Merged accuracy · 118 / 125" width="960">
+
+### Errors hidden by the merge
+
+On **Example A**, click **Save merge-impact.json** for the [separate diagnostic file](examples/merge-impact.json). **Download report** still exports the original v1 report.
+
+The impact file lists every newly correct truth → prediction pair in descending count order. `share` divides hidden errors by all original errors and is `null` for a perfect initial matrix. `gain` divides by all samples. Rates and normalization controls never change the counts.
+
+From the project root with Node.js 22 or newer, check `hidden` for Example A using `mergeImpact`. Expected output is `13`.
+
+```sh
+node -p "require('./core.cjs').mergeImpact(require('./examples/fixture.json')).hidden"
+```
 
 ## How it works
 

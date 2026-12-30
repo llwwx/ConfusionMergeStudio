@@ -147,4 +147,64 @@ function render(r) {
   );
 }
 
-if (typeof module !== "undefined") module.exports = { analyze, render };
+// Only an off-diagonal observation that moved to a diagonal can explain a gain.
+function mergeImpact(d) {
+  return summarizeImpact(d, analyze(d));
+}
+function summarizeImpact(d, report) {
+  const pairs = [];
+  let hidden = 0,
+    remaining = 0;
+  d.counts.forEach((row, i) =>
+    row.forEach((count, j) => {
+      if (!count || i === j) return;
+      if (d.groups[i] !== d.groups[j]) {
+        remaining += count;
+        return;
+      }
+      hidden += count;
+      pairs.push({ truth: d.labels[i], predicted: d.labels[j], group: d.groups[i], count });
+    }),
+  );
+  pairs.sort((a, b) => b.count - a.count);
+  return {
+    hidden,
+    remaining,
+    share: hidden + remaining ? hidden / (hidden + remaining) : null,
+    gain: hidden / report.summary.samples,
+    pairs,
+  };
+}
+
+function renderImpact(x) {
+  const original = x.hidden + x.remaining;
+  if (!original) return "<p>No errors in the original labels.</p>";
+  return (
+    '<div class="insight"><strong>' +
+    x.hidden +
+    " / " +
+    original +
+    "</strong> original errors now count as correct" +
+    '<span class="accent">+' +
+    (100 * x.gain).toFixed(2) +
+    " pp</span></div>" +
+    '<div class="gauge" role="img" aria-label="Share of errors hidden: ' +
+    (100 * x.share).toFixed(1) +
+    '%"><i style="width:' +
+    100 * x.share +
+    '%"></i></div>' +
+    (x.pairs.length
+      ? table(
+          ["Truth", "Predicted", "New group", "Count"],
+          x.pairs.slice(0, 12).map((p) => [p.truth, p.predicted, p.group, p.count]),
+        )
+      : "<p>No cross-label errors were absorbed.</p>") +
+    '<p class="helper">' +
+    x.remaining +
+    " errors remain across groups. " +
+    (x.pairs.length > 12 ? "Showing 12 largest pairs. " : "") +
+    "Predictions are unchanged.</p>"
+  );
+}
+
+if (typeof module !== "undefined") module.exports = { analyze, render, mergeImpact, renderImpact };

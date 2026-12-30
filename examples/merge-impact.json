@@ -1,0 +1,20 @@
+{
+  "hidden": 13,
+  "remaining": 7,
+  "share": 0.65,
+  "gain": 0.104,
+  "pairs": [
+    {
+      "truth": "Oak",
+      "predicted": "Pine",
+      "group": "Forest",
+      "count": 8
+    },
+    {
+      "truth": "Pine",
+      "predicted": "Oak",
+      "group": "Forest",
+      "count": 5
+    }
+  ]
+}

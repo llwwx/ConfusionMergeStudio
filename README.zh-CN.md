@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="ConfusionMergeStudio · 合并标签时，同时汇总真实类别与预测类别。" width="960">
+<img src="assets/banner.zh-CN.svg" alt="ConfusionMergeStudio · 合并标签时，同时汇总真实类别与预测类别。" width="730">
 
 **合并标签时，同时汇总真实类别与预测类别。**
 
@@ -11,6 +11,12 @@
 [使用场景](#使用场景) · [快速开始](#快速开始) · [计算方法](#计算方法) · [输入与输出](#输入与输出) · [适用边界](#适用边界) · [开发验证](#开发验证) · [许可](#许可)
 
 </div>
+
+**1 分钟上手** · [下载并解压](https://github.com/llwwx/ConfusionMergeStudio/archive/refs/heads/main.zip)，双击 [index.html](index.html)，选择 **Example A**。全程在浏览器本地运行。
+
+评估地图图例调整时，把 Oak 和 Pine 合为 Forest。示例 A 中双向误判的 8 + 5 个样本改计为正确，准确率从 **84% 变为 94.4%**。示例 B 保留四类，预测始终相同。
+
+只解释分类体系的变化，不能推断新样本上的准确率。 [查看输入](examples/fixture.json) · [核对结果](examples/merge-impact.json)
 
 ## 使用场景
 
@@ -31,6 +37,18 @@
 [示例 A](examples/fixture.json) · [示例 B](examples/variant.json) · [浏览器截图](assets/demo.png)
 
 <img src="assets/demo.zh-CN.svg" alt="Node.js · fixture.json · 合并后准确率 · 118 / 125" width="960">
+
+### 合并隐藏了哪些误判
+
+在 **Example A** 下点击 **Save merge-impact.json**，即可单独下载[示例明细](examples/merge-impact.json)。**Download report** 仍导出原版 v1 报告。
+
+明细按数量从大到小列出改计为正确的真实类别 → 预测类别对。`share` 的分母为原始错误数，原先全对时为 `null`。`gain` 的分母为全部样本。切换归一化方式不会改变计数。
+
+用 Node.js 22 或更高版本在仓库根目录调用 `mergeImpact`，核对示例 A 的 `hidden`，预期输出 `13`。
+
+```sh
+node -p "require('./core.cjs').mergeImpact(require('./examples/fixture.json')).hidden"
+```
 
 ## 计算方法
 
