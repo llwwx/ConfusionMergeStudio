@@ -14,9 +14,9 @@
 
 只解释分类体系的变化，不能推断新样本上的准确率。 [查看输入](examples/fixture.json) · [核对结果](examples/merge-impact.json)
 
-**上一版界面演示** · [下载演示视频 · 34.2 秒 · 1080p · 2.9 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.mp4) · [双语字幕](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.vtt) · [实测导出 `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/merge-impact.json) · [发布页](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230)
+[下载演示视频 · 34.2 秒 · 1080p · 3.1 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/showcase-20261230/confusion-merge-studio-demo.mp4) · [双语字幕](https://github.com/llwwx/ConfusionMergeStudio/releases/download/showcase-20261230/confusion-merge-studio-demo.vtt) · [实测导出 `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/showcase-20261230/merge-impact.json) · [发布页](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/showcase-20261230)
 
-<a href="https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="预测没变，准确率为何上升？" width="880"></a>
+<a href="https://github.com/llwwx/ConfusionMergeStudio/releases/tag/showcase-20261230"><img src="assets/preview.webp" alt="预测没变，准确率为何上升？" width="100%"></a>
 
 解压仓库后，双击 [assets/watch.html](assets/watch.html) 可按章节播放，也可选取已下载的 MP4 离线观看。
 

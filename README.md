@@ -14,9 +14,9 @@
 
 This explains a taxonomy change only. It cannot estimate accuracy on new observations. [See the input](examples/fixture.json) · [Check the result](examples/merge-impact.json)
 
-**Earlier interface** · [Download demo · 34.2 s · 1080p · 2.9 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.mp4) · [Bilingual captions](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/confusion-merge-studio-demo.vtt) · [Actual export `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/demo-20261230/merge-impact.json) · [Release](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230)
+[Download demo · 34.2 s · 1080p · 3.1 MB](https://github.com/llwwx/ConfusionMergeStudio/releases/download/showcase-20261230/confusion-merge-studio-demo.mp4) · [Bilingual captions](https://github.com/llwwx/ConfusionMergeStudio/releases/download/showcase-20261230/confusion-merge-studio-demo.vtt) · [Actual export `merge-impact.json`](https://github.com/llwwx/ConfusionMergeStudio/releases/download/showcase-20261230/merge-impact.json) · [Release](https://github.com/llwwx/ConfusionMergeStudio/releases/tag/showcase-20261230)
 
-<a href="https://github.com/llwwx/ConfusionMergeStudio/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="Why did accuracy jump without a new prediction?" width="880"></a>
+<a href="https://github.com/llwwx/ConfusionMergeStudio/releases/tag/showcase-20261230"><img src="assets/preview.webp" alt="Why did accuracy jump without a new prediction?" width="100%"></a>
 
 Open [assets/watch.html](assets/watch.html) in your local copy to play by chapter or watch a downloaded MP4 offline.
 
